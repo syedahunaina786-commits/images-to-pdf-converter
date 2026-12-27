@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapPDF Suite — 8 PDF & Image Utilities</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo-icon">📄</span>
+      <div>
+        <h1>SnapPDF Suite</h1>
+        <span class="badge-ttl">⚡ Client-Side Ephemeral • Auto-Delete TTL</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="#how-it-works" class="btn-outline" style="text-decoration:none; margin-right:0.5rem;">📖 How It Works</a>
+      <button id="themeToggle" class="btn-outline" title="Toggle Theme">☀️ Light Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tool Navigation Tabs (All 8 Utilities) -->
+    <nav class="tool-tabs" id="toolTabs">
+      <button class="tab-btn active" data-tool="img2pdf">1. Images to PDF</button>
+      <button class="tab-btn" data-tool="merge">2. PDF Merger</button>
+      <button class="tab-btn" data-tool="split">3. PDF Splitter</button>
+      <button class="tab-btn" data-tool="compress">4. PDF Compressor</button>
+      <button class="tab-btn" data-tool="rotate">5. PDF Rotator</button>
+      <button class="tab-btn" data-tool="pdf2img">6. PDF to Images</button>
+      <button class="tab-btn" data-tool="wm-add">7. Watermark Adder</button>
+      <button class="tab-btn" data-tool="wm-remove">8. Watermark Remover</button>
+    </nav>
+
+    <!-- Ephemeral Privacy Banner -->
+    <div class="privacy-bar">
+      <span>🔒 <strong>Zero-Server Storage:</strong> All files are processed locally in your browser memory and automatically purged immediately after download (TTL = 0s).</span>
+      <button id="purgeMemoryBtn" class="btn-danger-sm">🗑️ Purge Session Memory</button>
+    </div>
+
+    <!-- TOOL 1: IMAGES TO PDF CONVERTER -->
+    <section class="tool-panel active" id="panel-img2pdf">
+      <div class="panel-header">
+        <h2>Images to PDF Converter</h2>
+        <p>Upload JPG, PNG, or WEBP images, reorder, compress, and export into a single PDF.</p>
+      </div>
+      <div class="dropzone" id="dz-img2pdf">
+        <input type="file" id="input-img2pdf" accept="image/jpeg,image/png,image/webp" multiple hidden />
+        <p>📁 Drag & drop images here or <span class="link-text">browse files</span></p>
+      </div>
+      <div class="controls-grid">
+        <label>Page Size:
+          <select id="img2pdf-size">
+            <option value="A4">A4 (Standard)</option>
+            <option value="LETTER">US Letter</option>
+            <option value="FIT">Fit to Image</option>
+          </select>
+        </label>
+        <label>Orientation:
+          <select id="img2pdf-orient">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label>Compression Quality:
+          <select id="img2pdf-quality">
+            <option value="0.92">High (92%)</option>
+            <option value="0.75" selected>Balanced (75%)</option>
+            <option value="0.50">Compact (50%)</option>
+          </select>
+        </label>
+      </div>
+      <div id="preview-img2pdf" class="preview-grid"></div>
+      <button id="btn-img2pdf" class="btn-primary" disabled>Convert & Download PDF</button>
+    </section>
+
+    <!-- TOOL 2: PDF MERGER -->
+    <section class="tool-panel" id="panel-merge">
+      <div class="panel-header">
+        <h2>PDF Merger</h2>
+        <p>Combine multiple PDF documents into one organized file. Reorder before merging.</p>
+      </div>
+      <div class="dropzone" id="dz-merge">
+        <input type="file" id="input-merge" accept="application/pdf" multiple hidden />
+        <p>📁 Drag & drop multiple PDFs here or <span class="link-text">browse files</span></p>
+      </div>
+      <ul id="list-merge" class="file-list"></ul>
+      <button id="btn-merge" class="btn-primary" disabled>Merge & Download PDF</button>
+    </section>
+
+    <!-- TOOL 3: PDF SPLITTER -->
+    <section class="tool-panel" id="panel-split">
+      <div class="panel-header">
+        <h2>PDF Splitter</h2>
+        <p>Extract specific page ranges (e.g., <code>1-3, 5</code>) or split every page into a ZIP.</p>
+      </div>
+      <div class="dropzone" id="dz-split">
+        <input type="file" id="input-split" accept="application/pdf" hidden />
+        <p>📁 Select a PDF file to split or <span class="link-text">browse</span></p>
+      </div>
+      <div id="info-split" class="file-info"></div>
+      <div class="controls-grid">
+        <label>Split Mode:
+          <select id="split-mode">
+            <option value="range">Extract Custom Page Range (Single PDF)</option>
+            <option value="all">Burst All Pages (Download ZIP)</option>
+          </select>
+        </label>
+        <label id="split-range-box">Page Range (e.g. 1-2, 4):
+          <input type="text" id="split-range" placeholder="1-2, 4" />
+        </label>
+      </div>
+      <button id="btn-split" class="btn-primary" disabled>Split & Download</button>
+    </section>
+
+    <!-- TOOL 4: PDF COMPRESSOR -->
+    <section class="tool-panel" id="panel-compress">
+      <div class="panel-header">
+        <h2>PDF Compressor</h2>
+        <p>Optimize PDF file size for fast portal submission limits.</p>
+      </div>
+      <div class="dropzone" id="dz-compress">
+        <input type="file" id="input-compress" accept="application/pdf" hidden />
+        <p>📁 Select a PDF to optimize or <span class="link-text">browse</span></p>
+      </div>
+      <div id="info-compress" class="file-info"></div>
+      <div class="controls-grid">
+        <label>Compression Level:
+          <select id="compress-level">
+            <option value="lossless">Metadata & Object Stream Cleanup (Lossless)</option>
+            <option value="medium" selected>Balanced Raster Optimization (72 DPI / 70%)</option>
+            <option value="high">Maximum Submission Compression (60 DPI / 45%)</option>
+          </select>
+        </label>
+      </div>
+      <button id="btn-compress" class="btn-primary" disabled>Compress & Download PDF</button>
+    </section>
+
+    <!-- TOOL 5: PDF ROTATOR -->
+    <section class="tool-panel" id="panel-rotate">
+      <div class="panel-header">
+        <h2>PDF Rotator</h2>
+        <p>Fix upside-down or sideways scanned pages permanently.</p>
+      </div>
+      <div class="dropzone" id="dz-rotate">
+        <input type="file" id="input-rotate" accept="application/pdf" hidden />
+        <p>📁 Select a PDF to rotate or <span class="link-text">browse</span></p>
+      </div>
+      <div id="info-rotate" class="file-info"></div>
+      <div class="controls-grid">
+        <label>Rotation Angle:
+          <select id="rotate-angle">
+            <option value="90">90° Clockwise</option>
+            <option value="180">180° Upside Down</option>
+            <option value="270">270° (90° Counter-Clockwise)</option>
+          </select>
+        </label>
+        <label>Target Pages (leave blank for all):
+          <input type="text" id="rotate-pages" placeholder="e.g. 1, 3-5 or blank for all" />
+        </label>
+      </div>
+      <button id="btn-rotate" class="btn-primary" disabled>Rotate & Download PDF</button>
+    </section>
+
+    <!-- TOOL 6: PDF TO IMAGES -->
+    <section class="tool-panel" id="panel-pdf2img">
+      <div class="panel-header">
+        <h2>PDF to Images</h2>
+        <p>Render PDF pages as crisp PNG or JPG images for presentations, slides, and handouts.</p>
+      </div>
+      <div class="dropzone" id="dz-pdf2img">
+        <input type="file" id="input-pdf2img" accept="application/pdf" hidden />
+        <p>📁 Select a PDF to convert to images or <span class="link-text">browse</span></p>
+      </div>
+      <div id="info-pdf2img" class="file-info"></div>
+      <div class="controls-grid">
+        <label>Image Format:
+          <select id="pdf2img-format">
+            <option value="image/png">PNG (Lossless Slides)</option>
+            <option value="image/jpeg">JPG (Compact Handouts)</option>
+          </select>
+        </label>
+        <label>Resolution Scale:
+          <select id="pdf2img-scale">
+            <option value="1.5">Standard (1.5x)</option>
+            <option value="2.0" selected>HD Slides (2.0x)</option>
+          </select>
+        </label>
+      </div>
+      <button id="btn-pdf2img" class="btn-primary" disabled>Convert & Download ZIP</button>
+    </section>
+
+    <!-- TOOL 7: WATERMARK ADDER -->
+    <section class="tool-panel" id="panel-wm-add">
+      <div class="panel-header">
+        <h2>Watermark Adder</h2>
+        <p>Enforce copyright and branding across every page of your PDF.</p>
+      </div>
+      <div class="dropzone" id="dz-wm-add">
+        <input type="file" id="input-wm-add" accept="application/pdf" hidden />
+        <p>📁 Select a PDF to brand or <span class="link-text">browse</span></p>
+      </div>
+      <div id="info-wm-add" class="file-info"></div>
+      <div class="controls-grid">
+        <label>Watermark Text:
+          <input type="text" id="wm-text" value="CONFIDENTIAL • DO NOT COPY" />
+        </label>
+        <label>Opacity:
+          <select id="wm-opacity">
+            <option value="0.15">Subtle (15%)</option>
+            <option value="0.30" selected>Medium (30%)</option>
+            <option value="0.50">Bold (50%)</option>
+          </select>
+        </label>
+        <label>Position:
+          <select id="wm-pos">
+            <option value="diagonal" selected>Center Diagonal (45°)</option>
+            <option value="footer">Bottom Footer Stamp</option>
+          </select>
+        </label>
+      </div>
+      <button id="btn-wm-add" class="btn-primary" disabled>Apply Watermark & Download</button>
+    </section>
+
+    <!-- TOOL 8: WATERMARK REMOVER -->
+    <section class="tool-panel" id="panel-wm-remove">
+      <div class="panel-header">
+        <h2>Watermark Remover</h2>
+        <p>Strip annotation/overlay watermarks and clean light background artifacts from PDFs.</p>
+      </div>
+      <div class="dropzone" id="dz-wm-remove">
+        <input type="file" id="input-wm-remove" accept="application/pdf" hidden />
+        <p>📁 Select a PDF to clean or <span class="link-text">browse</span></p>
+      </div>
+      <div id="info-wm-remove" class="file-info"></div>
+      <div class="controls-grid">
+        <label>Cleaning Method:
+          <select id="wm-clean-mode">
+            <option value="annotations" selected>Remove Stamp/Watermark Annotations & Form XObjects</option>
+            <option value="contrast">High-Contrast Threshold Clean (Removes Faint Gray Watermarks)</option>
+          </select>
+        </label>
+      </div>
+      <button id="btn-wm-remove" class="btn-primary" disabled>Clean & Download PDF</button>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="how-it-works" class="how-section">
+      <div class="how-header">
+        <h2>How It Works</h2>
+        <p>Process your PDFs and images in 4 simple steps — 100% locally in your browser.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Choose a Utility</h3>
+          <p>Select any of the 8 tools from the top bar—convert images, merge, split, compress, rotate, extract slides, or manage watermarks.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Upload or Drag &amp; Drop</h3>
+          <p>Drop your JPG, PNG, WEBP, or PDF files into the dropzone. Files stay in your browser's local RAM and are never uploaded to a server.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Customize Settings</h3>
+          <p>Reorder pages, pick compression levels, set page ranges (e.g. <code>1-3, 5</code>), choose rotation angles, or enter watermark text.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">4</span>
+          <h3>Download &amp; Auto-Purge</h3>
+          <p>Click convert to download your PDF or ZIP instantly. Temporary memory links auto-expire (TTL) or can be wiped anytime with <strong>Purge Session Memory</strong>.</p>
+        </div>
+      </div>
+
+      <div class="guide-accordion">
+        <h3>Quick Guide for Each of the 8 Tools</h3>
+        <div class="guide-grid">
+          <div class="guide-item"><strong>1. Images to PDF:</strong> Add multiple photos, use ◀ / ▶ arrows to arrange page order, pick A4/Letter/Fit, and export.</div>
+          <div class="guide-item"><strong>2. PDF Merger:</strong> Add 2 or more PDFs, arrange sequence with ▲ / ▼ buttons, and combine into one PDF.</div>
+          <div class="guide-item"><strong>3. PDF Splitter:</strong> Extract specific pages (e.g., <code>1-2, 4</code>) into a new PDF or burst every page into a ZIP.</div>
+          <div class="guide-item"><strong>4. PDF Compressor:</strong> Choose Lossless metadata cleanup or Balanced/Max compression to meet portal upload limits.</div>
+          <div class="guide-item"><strong>5. PDF Rotator:</strong> Rotate all pages or specific page numbers by 90°, 180°, or 270°.</div>
+          <div class="guide-item"><strong>6. PDF to Images:</strong> Convert every PDF page into HD PNG or JPG images bundled in a ZIP for slides &amp; handouts.</div>
+          <div class="guide-item"><strong>7. Watermark Adder:</strong> Stamp custom copyright text diagonally across pages or in the bottom footer.</div>
+          <div class="guide-item"><strong>8. Watermark Remover:</strong> Strip PDF stamp annotations or apply contrast cleaning to fade light gray watermarks.</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="statusToast" class="toast hidden"></div>
+  </main>
+
+  <footer class="footer">
+    <p>SnapPDF Suite • Built with Node.js, Express, PDF-lib & PDF.js • Ephemeral Client-Side Architecture</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
